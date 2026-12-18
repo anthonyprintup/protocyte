@@ -8085,10 +8085,15 @@ def test_ninja_reuses_semicolon_source_proxy_between_codegen_targets(
         encoding="utf-8",
     )
 
-    subprocess.run(
+    configure = subprocess.run(
         ["cmake", "-G", "Ninja", "-S", str(source_dir), "-B", str(build_dir)],
-        check=True,
+        capture_output=True,
+        text=True,
     )
+    diagnostics = configure.stdout + configure.stderr
+    assert configure.returncode == 0, diagnostics
+    assert "CMP0218" not in diagnostics
+    assert "CMP0116" not in diagnostics
     build_command = [
         "cmake",
         "--build",
